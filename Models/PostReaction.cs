@@ -1,0 +1,19 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace StudyHub.Models
+{
+    public class PostReaction
+    {
+        public int Id { get; set; }
+
+        [Required]
+        public int PostId { get; set; }
+        public Post? Post { get; set; }
+
+        [Required]
+        public string UserId { get; set; } = string.Empty;
+        public ApplicationUser? User { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+}
