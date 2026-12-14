@@ -27,5 +27,14 @@ namespace StudyHub.Models
 
         [Display(Name = "Profil public")]
         public bool IsPublic { get; set; } = true;
+
+        public ICollection<StudyGroup> CreatedGroups { get; set; } = new List<StudyGroup>();
+        public ICollection<GroupMember> GroupMemberships { get; set; } = new List<GroupMember>();
+        public ICollection<GroupMessage> GroupMessages { get; set; } = new List<GroupMessage>();
+        public ICollection<Post> Posts { get; set; } = new List<Post>();
+        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+        public ICollection<PostReaction> Reactions { get; set; } = new List<PostReaction>();
+        public ICollection<UserFollow> Following { get; set; } = new List<UserFollow>();
+        public ICollection<UserFollow> Followers { get; set; } = new List<UserFollow>();
     }
 }
