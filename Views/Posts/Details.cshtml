@@ -35,5 +35,32 @@
 
         <hr />
         <div class="fs-5" style="white-space: pre-line;">@Model.TextContent</div>
+
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <div class="mt-4">
+                <img src="@Model.ImagePath" alt="@Model.Title" class="img-fluid rounded border" style="max-height: 550px; object-fit: contain;" />
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.VideoPath))
+        {
+            <div class="mt-4">
+                <video controls class="w-100 rounded border" style="max-height: 550px;">
+                    <source src="@Model.VideoPath" />
+                    Browserul tău nu suportă redarea video HTML5.
+                </video>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.YoutubeUrl))
+        {
+            <div class="ratio ratio-16x9 mt-4">
+                <iframe src="@Model.YoutubeUrl"
+                        title="@Model.Title"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+            </div>
+        }
     </div>
 </div>

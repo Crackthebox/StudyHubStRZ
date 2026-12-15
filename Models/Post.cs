@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Http;
 
 namespace StudyHub.Models;
 
@@ -25,7 +27,23 @@ public class Post
 
     public string? VideoPath { get; set; }
 
+    [StringLength(500, ErrorMessage = "Link-ul YouTube este prea lung.")]
+    [Display(Name = "Link YouTube (opțional)")]
     public string? YoutubeUrl { get; set; }
+
+    [NotMapped]
+    [Display(Name = "Imagine (JPG, PNG, GIF, WEBP - max 5 MB)")]
+    public IFormFile? ImageFile { get; set; }
+
+    [NotMapped]
+    [Display(Name = "Video local (MP4, WEBM, OGG - max 50 MB)")]
+    public IFormFile? VideoFile { get; set; }
+
+    [NotMapped]
+    public bool RemoveImage { get; set; }
+
+    [NotMapped]
+    public bool RemoveVideo { get; set; }
 
     [Display(Name = "Data publicării")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
