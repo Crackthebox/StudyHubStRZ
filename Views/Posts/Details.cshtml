@@ -1,0 +1,39 @@
+﻿@model StudyHub.Models.Post
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<StudyHub.Models.ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = Model.Title;
+    var currentUserId = UserManager.GetUserId(User);
+    var isOwner = currentUserId != null && Model.UserId == currentUserId;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <span class="badge bg-secondary mb-2">@Model.Subject</span>
+                <h2 class="card-title">@Model.Title</h2>
+                <p class="text-muted mb-0">
+                    Autor: <strong>@(Model.User?.FullName ?? Model.User?.Email)</strong> ·
+                    Publicat la @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                @if (isOwner)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Editează</a>
+                }
+                @if (isOwner || isAdmin)
+                {
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Șterge</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary">Înapoi la listă</a>
+            </div>
+        </div>
+
+        <hr />
+        <div class="fs-5" style="white-space: pre-line;">@Model.TextContent</div>
+    </div>
+</div>
