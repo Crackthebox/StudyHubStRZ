@@ -1,0 +1,76 @@
+﻿@model IEnumerable<StudyHub.Models.Post>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<StudyHub.Models.ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Materiale de studiu";
+    var currentUserId = UserManager.GetUserId(User);
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Materiale de studiu</h2>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Postare nouă</a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="subject" value="@ViewData["CurrentSubject"]" class="form-control" placeholder="Filtrează după materie..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Filtrează</button>
+        @if (ViewData["CurrentSubject"] != null)
+        {
+            <a asp-action="Index" class="btn btn-link">Resetează</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nu există materiale de studiu publicate momentan.</div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var post in Model)
+        {
+            var isOwner = currentUserId != null && post.UserId == currentUserId;
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-secondary mb-2">@post.Subject</span>
+                            <h5 class="card-title mb-1">
+                                <a asp-action="Details" asp-route-id="@post.Id" class="text-decoration-none">@post.Title</a>
+                            </h5>
+                            <small class="text-muted">
+                                Publicat de <strong>@(post.User?.FullName ?? post.User?.Email)</strong> la @post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            @if (isOwner)
+                            {
+                                <a asp-action="Edit" asp-route-id="@post.Id" class="btn btn-sm btn-outline-primary">Editează</a>
+                            }
+                            @if (isOwner || isAdmin)
+                            {
+                                <a asp-action="Delete" asp-route-id="@post.Id" class="btn btn-sm btn-outline-danger">Șterge</a>
+                            }
+                        </div>
+                    </div>
+                    <p class="card-text mt-3" style="white-space: pre-line;">@post.TextContent</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                        <small class="text-muted">
+                            @post.Reactions.Count aprecieri · @post.Comments.Count comentarii
+                        </small>
+                        <a asp-action="Details" asp-route-id="@post.Id" class="btn btn-sm btn-link">Vezi detalii</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
