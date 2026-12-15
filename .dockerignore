@@ -1,0 +1,13 @@
+﻿**/.git
+**/.gitignore
+**/.idea
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/out
+**/TestResults
+**/.DS_Store
+docker-compose*.yml
+Dockerfile*
+README.md
