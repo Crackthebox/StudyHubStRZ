@@ -1,8 +1,106 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using Microsoft.AspNetCore.Identity
+@using StudyHub.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+@{
+    ViewData["Title"] = "Acasă";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-2">
+    <div class="sh-hero mb-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="sh-hero-pill mb-3">
+                    <i class="bi bi-stars"></i> Ecosistemul tău universitar de studiu
+                </span>
+                <h1 class="display-5 fw-bold mb-3">
+                    Cultivă-ți cunoștințele alături de colegii tăi.
+                </h1>
+                <p class="lead opacity-90 mb-4" style="max-width: 600px;">
+                    StudyHub este spațiul liniștit și organizat unde studenții formează grupuri de studiu,
+                    împart materiale verificate și se pregătesc împreună pentru examene.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <a asp-controller="Profiles" asp-action="MyProfile" class="btn btn-light text-success fw-bold px-4 py-2">
+                            <i class="bi bi-person-badge me-1"></i> Profilul meu
+                        </a>
+                        <a asp-controller="StudyGroups" asp-action="Index" class="btn btn-outline-light px-4 py-2">
+                            <i class="bi bi-collection me-1"></i> Grupurile de studiu
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light text-success fw-bold px-4 py-2">
+                            <i class="bi bi-seedling me-1"></i> Alătură-te gratuit
+                        </a>
+                        <a asp-controller="Profiles" asp-action="Index" class="btn btn-outline-light px-4 py-2">
+                            <i class="bi bi-people me-1"></i> Explorează studenții
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+                <div class="p-4 rounded-circle" style="background: rgba(255, 255, 255, 0.12);">
+                    <i class="bi bi-tree" style="font-size: 7.5rem; color: #b7e4c7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-3">
+                <div class="card-body d-flex flex-column">
+                    <div class="sh-feature-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h4 class="h5 mb-2">Grupuri de studiu</h4>
+                    <p class="text-muted flex-grow-1">
+                        Colaborează pe materii specifice, schimbă idei și pregătește-te eficient pentru sesiune într-un mediu structurat.
+                    </p>
+                    <a asp-controller="StudyGroups" asp-action="Index" class="btn btn-sm btn-outline-primary align-self-start mt-2">
+                        Vezi grupurile &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 p-3">
+                <div class="card-body d-flex flex-column">
+                    <div class="sh-feature-icon">
+                        <i class="bi bi-journal-richtext"></i>
+                    </div>
+                    <h4 class="h5 mb-2">Materiale & Rezumate</h4>
+                    <p class="text-muted flex-grow-1">
+                        Publică și accesează sinteze, scheme vizuale și tutoriale video organizate clar pe discipline.
+                    </p>
+                    <a asp-controller="Posts" asp-action="Index" class="btn btn-sm btn-outline-primary align-self-start mt-2">
+                        Explorează materialele &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 p-3">
+                <div class="card-body d-flex flex-column">
+                    <div class="sh-feature-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h4 class="h5 mb-2">Comunitate sigură</h4>
+                    <p class="text-muted flex-grow-1">
+                        Profiluri cu vizibilitate controlată (Public/Privat) și moderare inteligentă pentru un dialog constructiv.
+                    </p>
+                    <a asp-controller="Profiles" asp-action="Index" class="btn btn-sm btn-outline-primary align-self-start mt-2">
+                        Caută colegi &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
