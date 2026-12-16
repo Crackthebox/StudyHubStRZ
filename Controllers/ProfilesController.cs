@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using StudyHub.Data;
 using StudyHub.Models;
 using StudyHub.ViewModels;
 
@@ -9,23 +11,48 @@ namespace StudyHub.Controllers
     public class ProfilesController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _environment;
 
-        public ProfilesController(UserManager<ApplicationUser> userManager, IWebHostEnvironment environment)
+        public ProfilesController(
+            UserManager<ApplicationUser> userManager,
+            ApplicationDbContext context,
+            IWebHostEnvironment environment)
         {
             _userManager = userManager;
+            _context = context;
             _environment = environment;
         }
 
-        // GET: /Profiles/MyProfile
-        // Punctul de intrare din navbar pentru utilizatorul logat
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Index(string? searchString)
+        {
+            ViewData["CurrentFilter"] = searchString;
+
+            var query = _context.Users
+                .Where(u => u.Email != "admin@studyhub.ro")
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                string trimmedSearch = searchString.Trim();
+                query = query.Where(u => u.FullName.Contains(trimmedSearch));
+            }
+
+            var students = await query
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+
+            return View(students);
+        }
+
         [Authorize]
         public async Task<IActionResult> MyProfile()
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            // Dacă studentul nu și-a completat încă profilul obligatoriu, îl trimitem la Edit (creare profil)
             bool isProfileIncomplete = string.IsNullOrWhiteSpace(user.Description)
                                        || string.IsNullOrWhiteSpace(user.Faculty)
                                        || user.StudyYear == null;
@@ -39,19 +66,56 @@ namespace StudyHub.Controllers
             return RedirectToAction(nameof(Details), new { id = user.Id });
         }
 
-        // GET: /Profiles/Details/{id}
         [AllowAnonymous]
         public async Task<IActionResult> Details(string id)
         {
             if (string.IsNullOrEmpty(id)) return NotFound();
 
-            var user = await _userManager.FindByIdAsync(id);
-            if (user == null) return NotFound();
+            var targetUser = await _userManager.FindByIdAsync(id);
+            if (targetUser == null) return NotFound();
 
-            return View(user);
+            var currentUserId = _userManager.GetUserId(User);
+            bool isOwner = currentUserId != null && currentUserId == targetUser.Id;
+            bool isAdmin = User.IsInRole("Admin");
+
+            string followStatus = "None";
+            bool isAcceptedFollower = false;
+
+            if (currentUserId != null && !isOwner)
+            {
+                var followRelation = await _context.UserFollows
+                    .FirstOrDefaultAsync(f => f.FollowerId == currentUserId && f.FollowedId == targetUser.Id);
+
+                if (followRelation != null)
+                {
+                    followStatus = followRelation.Status == RequestStatus.Accepted ? "Accepted" : "Pending";
+                    isAcceptedFollower = followRelation.Status == RequestStatus.Accepted;
+                }
+            }
+
+            bool canViewFull = targetUser.IsPublic || isOwner || isAdmin || isAcceptedFollower;
+
+            var posts = new List<Post>();
+            if (canViewFull)
+            {
+                posts = await _context.Posts
+                    .Where(p => p.UserId == targetUser.Id)
+                    .OrderByDescending(p => p.CreatedAt)
+                    .ToListAsync();
+            }
+
+            var viewModel = new ProfileDetailsViewModel
+            {
+                User = targetUser,
+                CanViewFullProfile = canViewFull,
+                IsOwner = isOwner,
+                FollowStatus = followStatus,
+                Posts = posts
+            };
+
+            return View(viewModel);
         }
 
-        // GET: /Profiles/Edit
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> Edit()
@@ -72,7 +136,6 @@ namespace StudyHub.Controllers
             return View(viewModel);
         }
 
-        // POST: /Profiles/Edit
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -81,7 +144,6 @@ namespace StudyHub.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            // 1. Validare poză obligatorie: dacă nu are încă o poză personalizată și nici nu a încărcat una acum
             bool hasCustomPhoto = !string.IsNullOrEmpty(user.ProfileImageUrl)
                                   && user.ProfileImageUrl != "/images/default-avatar.png";
 
@@ -90,7 +152,6 @@ namespace StudyHub.Controllers
                 ModelState.AddModelError(nameof(model.ProfileImage), "Poza de profil este obligatorie.");
             }
 
-            // 2. Validare format și dimensiune fișier (dacă a fost selectată o imagine)
             if (model.ProfileImage != null)
             {
                 var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
@@ -101,7 +162,7 @@ namespace StudyHub.Controllers
                     ModelState.AddModelError(nameof(model.ProfileImage), "Sunt permise doar imagini (.jpg, .jpeg, .png, .webp).");
                 }
 
-                if (model.ProfileImage.Length > 5 * 1024 * 1024) // 5 MB
+                if (model.ProfileImage.Length > 5 * 1024 * 1024)
                 {
                     ModelState.AddModelError(nameof(model.ProfileImage), "Imaginea nu poate depăși 5 MB.");
                 }
@@ -113,11 +174,10 @@ namespace StudyHub.Controllers
                 return View(model);
             }
 
-            // 3. Salvarea imaginii pe disc în wwwroot/uploads/profiles/
             if (model.ProfileImage != null)
             {
                 string uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
-                Directory.CreateDirectory(uploadsFolder); // Creează folderul dacă nu există
+                Directory.CreateDirectory(uploadsFolder);
 
                 string uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(model.ProfileImage.FileName)}";
                 string filePath = Path.Combine(uploadsFolder, uniqueFileName);
@@ -127,7 +187,6 @@ namespace StudyHub.Controllers
                     await model.ProfileImage.CopyToAsync(fileStream);
                 }
 
-                // Ștergem vechea poză de pe disc (dacă nu era avatarul implicit)
                 if (hasCustomPhoto)
                 {
                     string oldFilePath = Path.Combine(_environment.WebRootPath, user.ProfileImageUrl.TrimStart('/'));
@@ -140,7 +199,6 @@ namespace StudyHub.Controllers
                 user.ProfileImageUrl = $"/uploads/profiles/{uniqueFileName}";
             }
 
-            // 4. Actualizarea câmpurilor în baza de date
             user.FullName = model.FullName;
             user.Description = model.Description;
             user.Faculty = model.Faculty;
