@@ -1,0 +1,72 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using StudyHub.Models
+@inject UserManager<ApplicationUser> UserManager
+@model StudyHub.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = Model.FullName;
+    var currentUserId = UserManager.GetUserId(User);
+    bool isOwner = currentUserId == Model.Id;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <img src="@Model.ProfileImageUrl"
+                         alt="@Model.FullName"
+                         class="rounded-circle border me-4"
+                         style="width: 110px; height: 110px; object-fit: cover;" />
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="mb-0">@Model.FullName</h2>
+                            @if (Model.IsPublic)
+                            {
+                                <span class="badge bg-success">Profil Public</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Profil Privat</span>
+                            }
+                        </div>
+                        <p class="text-muted mb-2">@Model.Email</p>
+
+                        @if (isOwner)
+                        {
+                            <a asp-action="Edit" class="btn btn-sm btn-outline-primary">
+                                Editează profilul
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <h6 class="text-uppercase text-muted small fw-bold">Descriere</h6>
+                    <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "Nicio descriere adăugată." : Model.Description)</p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-8">
+                        <h6 class="text-uppercase text-muted small fw-bold">Facultate</h6>
+                        <p class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.Faculty) ? "Nespecificată" : Model.Faculty)</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-uppercase text-muted small fw-bold">An de studiu</h6>
+                        <p class="fw-semibold">@(Model.StudyYear.HasValue ? $"Anul {Model.StudyYear}" : "Nespecificat")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
