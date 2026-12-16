@@ -28,10 +28,8 @@ namespace StudyHub.ViewModels
         [Display(Name = "Profil public (vizibil pentru toți utilizatorii)")]
         public bool IsPublic { get; set; } = true;
 
-        // Păstrează calea pozei actuale pentru afișare și verificare
         public string? CurrentProfileImageUrl { get; set; }
 
-        // Fișierul încărcat din formular
         [Display(Name = "Poză de profil")]
         public IFormFile? ProfileImage { get; set; }
     }
