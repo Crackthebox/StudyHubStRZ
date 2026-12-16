@@ -1,0 +1,84 @@
+﻿@model StudyHub.ViewModels.EditProfileViewModel
+@{
+    ViewData["Title"] = "Editare profil";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Configurare profil student</h4>
+            </div>
+            <div class="card-body">
+                @if (TempData["InfoMessage"] != null)
+                {
+                    <div class="alert alert-info">@TempData["InfoMessage"]</div>
+                }
+
+                @* ATENȚIE: enctype="multipart/form-data" este obligatoriu pentru upload-ul de fișiere *@
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="text-center mb-4">
+                        <img src="@(string.IsNullOrEmpty(Model.CurrentProfileImageUrl) ? "/images/default-avatar.png" : Model.CurrentProfileImageUrl)"
+                             alt="Poză de profil"
+                             class="rounded-circle border shadow-sm"
+                             style="width: 120px; height: 120px; object-fit: cover;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProfileImage" class="form-label fw-bold"></label>
+                        <input asp-for="ProfileImage" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <div class="form-text">Format acceptat: JPG, PNG sau WEBP (maxim 5 MB). Obligatoriu la configurarea inițială.</div>
+                        <span asp-validation-for="ProfileImage" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-bold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Ex: Popescu Andrei" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Faculty" class="form-label fw-bold"></label>
+                            <input asp-for="Faculty" class="form-control" placeholder="Ex: Facultatea de Matematică și Informatică" />
+                            <span asp-validation-for="Faculty" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="StudyYear" class="form-label fw-bold"></label>
+                            <input asp-for="StudyYear" type="number" min="1" max="6" class="form-control" placeholder="1 - 6" />
+                            <span asp-validation-for="StudyYear" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Spune câteva cuvinte despre tine și materiile care te pasionează..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded border">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsPublic" class="form-check-input" type="checkbox" role="switch" />
+                            <label asp-for="IsPublic" class="form-check-label fw-bold"></label>
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                            Dacă profilul este <strong>Privat</strong>, ceilalți utilizatori vor vedea doar numele, descrierea și poza ta de profil până când le accepți cererea de urmărire.
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Anulează</a>
+                        <button type="submit" class="btn btn-primary px-4">Salvează profilul</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

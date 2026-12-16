@@ -1,0 +1,61 @@
+﻿@model StudyHub.Models.Post
+
+@{
+    ViewData["Title"] = "Adaugă material de studiu";
+}
+
+<h2>Adaugă material de studiu</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Subject" class="form-label"></label>
+                <input asp-for="Subject" class="form-control" placeholder="Ex: Sisteme de Operare, Baze de Date, Algoritmi..." />
+                <span asp-validation-for="Subject" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TextContent" class="form-label"></label>
+                <textarea asp-for="TextContent" class="form-control" rows="6"></textarea>
+                <span asp-validation-for="TextContent" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImageFile" class="form-label"></label>
+                <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-control" />
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VideoFile" class="form-label"></label>
+                <input asp-for="VideoFile" type="file" accept=".mp4,.webm,.ogg" class="form-control" />
+                <span asp-validation-for="VideoFile" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="YoutubeUrl" class="form-label"></label>
+                <input asp-for="YoutubeUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=... sau https://youtu.be/..." />
+                <span asp-validation-for="YoutubeUrl" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Publică</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Anulează</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

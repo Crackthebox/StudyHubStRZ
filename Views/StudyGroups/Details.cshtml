@@ -1,0 +1,159 @@
+﻿@model StudyHub.Models.StudyGroup
+@using Microsoft.AspNetCore.Identity
+@using StudyHub.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = Model.Name;
+    var currentUserId = UserManager.GetUserId(User);
+    var isModerator = currentUserId != null && Model.ModeratorId == currentUserId;
+    var isAdmin = User.IsInRole("Admin");
+    var currentMembership = currentUserId == null ? null : Model.Members.FirstOrDefault(m => m.UserId == currentUserId);
+    var activeMembers = Model.Members.Where(m => m.Status == RequestStatus.Accepted).ToList();
+    var pendingRequests = Model.Members.Where(m => m.Status == RequestStatus.Pending).OrderBy(m => m.RequestedAt).ToList();
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <span class="badge bg-primary mb-2">@Model.Subject</span>
+                @if (isModerator)
+                {
+                    <span class="badge bg-success mb-2">Ești moderator</span>
+                }
+                <h2 class="card-title">@Model.Name</h2>
+                <p class="text-muted mb-0">
+                    Moderator: <strong>@(Model.Moderator?.FullName ?? Model.Moderator?.Email)</strong> ·
+                    Creat la @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <form asp-action="Join" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-primary">Înscrie-te în grup</button>
+                    </form>
+                }
+                else if (!isModerator)
+                {
+                    if (currentMembership == null)
+                    {
+                        <form asp-action="Join" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-success">Trimite cerere de înscriere</button>
+                        </form>
+                    }
+                    else if (currentMembership.Status == RequestStatus.Pending)
+                    {
+                        <span class="badge bg-warning text-dark p-2">Cerere în așteptare</span>
+                    }
+                    else if (currentMembership.Status == RequestStatus.Accepted)
+                    {
+                        <form asp-action="Leave" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Sigur dorești să părăsești acest grup?');">
+                            <button type="submit" class="btn btn-outline-danger">Părăsește grupul</button>
+                        </form>
+                    }
+                }
+
+                @if (isModerator || isAdmin)
+                {
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Șterge grupul</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary">Înapoi la grupuri</a>
+            </div>
+        </div>
+
+        <hr />
+        <p class="fs-5" style="white-space: pre-line;">@Model.Description</p>
+    </div>
+</div>
+
+@if (isModerator)
+{
+    <div class="card shadow-sm mb-4 border-warning">
+        <div class="card-header bg-warning bg-opacity-25">
+            <h5 class="mb-0">Cereri de înscriere în așteptare (@pendingRequests.Count)</h5>
+        </div>
+        @if (!pendingRequests.Any())
+        {
+            <div class="card-body">
+                <p class="text-muted mb-0">Nu există cereri noi în așteptare.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var req in pendingRequests)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@(req.User?.FullName ?? req.User?.Email)</strong>
+                            <small class="text-muted ms-2">trimisă la @req.RequestedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form asp-action="AcceptRequest" method="post">
+                                <input type="hidden" name="groupId" value="@Model.Id" />
+                                <input type="hidden" name="membershipId" value="@req.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">Acceptă</button>
+                            </form>
+                            <form asp-action="RejectRequest" method="post">
+                                <input type="hidden" name="groupId" value="@Model.Id" />
+                                <input type="hidden" name="membershipId" value="@req.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Respinge</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Membri activi (@activeMembers.Count)</h5>
+    </div>
+    <ul class="list-group list-group-flush">
+        @foreach (var member in activeMembers)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <span>@(member.User?.FullName ?? member.User?.Email)</span>
+                    @if (member.UserId == Model.ModeratorId)
+                    {
+                        <span class="badge bg-success ms-2">Moderator</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary ms-2">Membru</span>
+                    }
+                </div>
+
+                @if (isModerator && member.UserId != Model.ModeratorId)
+                {
+                    <form asp-action="RemoveMember" method="post" onsubmit="return confirm('Sigur dorești să elimini acest membru din grup?');">
+                        <input type="hidden" name="groupId" value="@Model.Id" />
+                        <input type="hidden" name="membershipId" value="@member.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Elimină</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</div>
